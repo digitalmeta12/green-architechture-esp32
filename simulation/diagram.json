@@ -1,0 +1,436 @@
+{
+  "version": 1,
+  "author": "ESP32 8-LED HC-SR04 Project",
+  "editor": "wokwi",
+  "parts": [
+    {
+      "type": "board-esp32-devkit-c-v4",
+      "id": "esp",
+      "top": 0,
+      "left": 0,
+      "attrs": {}
+    },
+    {
+      "type": "wokwi-hc-sr04",
+      "id": "ultrasonic1",
+      "top": -40,
+      "left": -240,
+      "attrs": {
+        "distance": "100"
+      }
+    },
+    {
+      "type": "wokwi-resistor",
+      "id": "r1",
+      "top": -72,
+      "left": 180,
+      "attrs": {
+        "value": "220"
+      }
+    },
+    {
+      "type": "wokwi-led",
+      "id": "led1",
+      "top": -100,
+      "left": 270,
+      "attrs": {
+        "color": "red",
+        "label": "LED1 (13)"
+      }
+    },
+    {
+      "type": "wokwi-resistor",
+      "id": "r2",
+      "top": -22,
+      "left": 180,
+      "attrs": {
+        "value": "220"
+      }
+    },
+    {
+      "type": "wokwi-led",
+      "id": "led2",
+      "top": -50,
+      "left": 270,
+      "attrs": {
+        "color": "orange",
+        "label": "LED2 (14)"
+      }
+    },
+    {
+      "type": "wokwi-resistor",
+      "id": "r3",
+      "top": 28,
+      "left": 180,
+      "attrs": {
+        "value": "220"
+      }
+    },
+    {
+      "type": "wokwi-led",
+      "id": "led3",
+      "top": 0,
+      "left": 270,
+      "attrs": {
+        "color": "yellow",
+        "label": "LED3 (26)"
+      }
+    },
+    {
+      "type": "wokwi-resistor",
+      "id": "r4",
+      "top": 78,
+      "left": 180,
+      "attrs": {
+        "value": "220"
+      }
+    },
+    {
+      "type": "wokwi-led",
+      "id": "led4",
+      "top": 50,
+      "left": 270,
+      "attrs": {
+        "color": "green",
+        "label": "LED4 (27)"
+      }
+    },
+    {
+      "type": "wokwi-resistor",
+      "id": "r5",
+      "top": 128,
+      "left": 180,
+      "attrs": {
+        "value": "220"
+      }
+    },
+    {
+      "type": "wokwi-led",
+      "id": "led5",
+      "top": 100,
+      "left": 270,
+      "attrs": {
+        "color": "cyan",
+        "label": "LED5 (25)"
+      }
+    },
+    {
+      "type": "wokwi-resistor",
+      "id": "r6",
+      "top": 178,
+      "left": 180,
+      "attrs": {
+        "value": "220"
+      }
+    },
+    {
+      "type": "wokwi-led",
+      "id": "led6",
+      "top": 150,
+      "left": 270,
+      "attrs": {
+        "color": "blue",
+        "label": "LED6 (33)"
+      }
+    },
+    {
+      "type": "wokwi-resistor",
+      "id": "r7",
+      "top": 228,
+      "left": 180,
+      "attrs": {
+        "value": "220"
+      }
+    },
+    {
+      "type": "wokwi-led",
+      "id": "led7",
+      "top": 200,
+      "left": 270,
+      "attrs": {
+        "color": "purple",
+        "label": "LED7 (32)"
+      }
+    },
+    {
+      "type": "wokwi-resistor",
+      "id": "r8",
+      "top": 278,
+      "left": 180,
+      "attrs": {
+        "value": "220"
+      }
+    },
+    {
+      "type": "wokwi-led",
+      "id": "led8",
+      "top": 250,
+      "left": 270,
+      "attrs": {
+        "color": "magenta",
+        "label": "LED8 (19)"
+      }
+    }
+  ],
+  "connections": [
+    [
+      "esp:TX",
+      "$serialMonitor:RX",
+      "",
+      []
+    ],
+    [
+      "esp:RX",
+      "$serialMonitor:TX",
+      "",
+      []
+    ],
+    [
+      "ultrasonic1:VCC",
+      "esp:5V",
+      "red",
+      [
+        "v190",
+        "h170"
+      ]
+    ],
+    [
+      "ultrasonic1:GND",
+      "esp:GND.1",
+      "black",
+      [
+        "v135",
+        "h125"
+      ]
+    ],
+    [
+      "ultrasonic1:TRIG",
+      "esp:5",
+      "deepskyblue",
+      [
+        "v225",
+        "h325",
+        "v-135"
+      ]
+    ],
+    [
+      "ultrasonic1:ECHO",
+      "esp:18",
+      "purple",
+      [
+        "v210",
+        "h305",
+        "v-135"
+      ]
+    ],
+    [
+      "esp:13",
+      "r1:1",
+      "red",
+      [
+        "h-35",
+        "v-215",
+        "h195"
+      ]
+    ],
+    [
+      "r1:2",
+      "led1:A",
+      "red",
+      [
+        "h10"
+      ]
+    ],
+    [
+      "esp:14",
+      "r2:1",
+      "orange",
+      [
+        "h-45",
+        "v-140",
+        "h205"
+      ]
+    ],
+    [
+      "r2:2",
+      "led2:A",
+      "orange",
+      [
+        "h10"
+      ]
+    ],
+    [
+      "esp:26",
+      "r3:1",
+      "gold",
+      [
+        "h-55",
+        "v-80",
+        "h215"
+      ]
+    ],
+    [
+      "r3:2",
+      "led3:A",
+      "gold",
+      [
+        "h10"
+      ]
+    ],
+    [
+      "esp:27",
+      "r4:1",
+      "green",
+      [
+        "h-65",
+        "v-40",
+        "h225"
+      ]
+    ],
+    [
+      "r4:2",
+      "led4:A",
+      "green",
+      [
+        "h10"
+      ]
+    ],
+    [
+      "esp:25",
+      "r5:1",
+      "cyan",
+      [
+        "h-75",
+        "v25",
+        "h235"
+      ]
+    ],
+    [
+      "r5:2",
+      "led5:A",
+      "cyan",
+      [
+        "h10"
+      ]
+    ],
+    [
+      "esp:33",
+      "r6:1",
+      "blue",
+      [
+        "h-85",
+        "v85",
+        "h245"
+      ]
+    ],
+    [
+      "r6:2",
+      "led6:A",
+      "blue",
+      [
+        "h10"
+      ]
+    ],
+    [
+      "esp:32",
+      "r7:1",
+      "purple",
+      [
+        "h-95",
+        "v145",
+        "h255"
+      ]
+    ],
+    [
+      "r7:2",
+      "led7:A",
+      "purple",
+      [
+        "h10"
+      ]
+    ],
+    [
+      "esp:19",
+      "r8:1",
+      "magenta",
+      [
+        "h45",
+        "v205"
+      ]
+    ],
+    [
+      "r8:2",
+      "led8:A",
+      "magenta",
+      [
+        "h10"
+      ]
+    ],
+    [
+      "esp:GND.2",
+      "led1:C",
+      "black",
+      [
+        "h200",
+        "v-70"
+      ]
+    ],
+    [
+      "led1:C",
+      "led2:C",
+      "black",
+      [
+        "v0"
+      ]
+    ],
+    [
+      "led2:C",
+      "led3:C",
+      "black",
+      [
+        "v0"
+      ]
+    ],
+    [
+      "led3:C",
+      "led4:C",
+      "black",
+      [
+        "v0"
+      ]
+    ],
+    [
+      "led4:C",
+      "led5:C",
+      "black",
+      [
+        "v0"
+      ]
+    ],
+    [
+      "led5:C",
+      "led6:C",
+      "black",
+      [
+        "v0"
+      ]
+    ],
+    [
+      "led6:C",
+      "led7:C",
+      "black",
+      [
+        "v0"
+      ]
+    ],
+    [
+      "led7:C",
+      "led8:C",
+      "black",
+      [
+        "v0"
+      ]
+    ]
+  ],
+  "dependencies": {}
+}
