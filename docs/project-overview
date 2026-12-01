@@ -1,0 +1,89 @@
+# Project Overview — Sistem Pencahayaan Otomatis 8 LED Berbasis ESP32 & Panel Surya
+
+## 1. Ringkasan Proyek
+
+Proyek ini merupakan sistem pencahayaan otomatis ramah lingkungan untuk **maket Green Architecture** yang ditenagai oleh **panel surya mini 6V 2W** dan dikendalikan oleh **ESP32 DevKit V1**. Sistem memanfaatkan sensor ultrasonik **HC-SR04** untuk mendeteksi keberadaan objek pada jarak **2–60 cm**, lalu menyalakan **8 buah LED secara kelap-kelip bersamaan selama 10 detik**. Seluruh sistem daya dirancang mandiri menggunakan baterai **18650** dengan modul **Battery Shield V3** serta dioda pengaman **1N5819** agar dapat mengisi daya otomatis saat terkena cahaya dan tetap beroperasi saat gelap.
+
+## 2. Tujuan Proyek
+
+* **Efisiensi Energi:** Lampu hanya menyala saat ada objek atau pergerakan dalam jarak 2–60 cm, lalu mati otomatis setelah 10 detik.
+
+* **Sumber Daya Terbarukan:** Menggunakan panel surya 6V 2W dan baterai isi ulang 18650 sebagai sumber listrik utama tanpa bergantung pada listrik PLN.
+
+* **Deteksi Lebih Fokus & Stabil:** Menerapkan filter median (3 sampel) dan konfirmasi 3 kali pembacaan berturut-turut untuk meminimalkan pemicuan palsu dari pantulan samping.
+
+* **Keamanan Rangkaian:** Melindungi pin GPIO ESP32 (maksimal 3,3V) dari sinyal 5V pin `ECHO` HC-SR04 menggunakan rangkaian pembagi tegangan, serta mencegah arus balik ke panel surya dengan dioda Schottky.
+
+## 3. Arsitektur Sistem
+
+```
+[Panel Surya 6V 2W]
+        │
+        ▼ (Dioda 1N5819 - cegah arus balik)
+[18650 Battery Shield V3 + Baterai 18650 3.7V]
+        │
+        ▼ (Output USB 5V stabil)
+[ESP32 DevKit V1] ◄──── [Sensor HC-SR04 (TRIG: GPIO 5 | ECHO: GPIO 18 via Pembagi Tegangan)]
+        │
+        ▼ (8x GPIO via Resistor Seri 220 Ω)
+[8 LED 5mm Kelap-Kelip] ──► [Rel GND Bersama]
+
+```
+
+## 4. Daftar Komponen (Bill of Materials)
+
+### A. Sistem Daya Panel Surya
+
+| Komponen | Jumlah | Fungsi | 
+| ----- | ----- | ----- | 
+| Panel Surya Mini 6V 2W (135 × 110 mm) | 1 | Mengubah energi cahaya matahari menjadi tegangan DC untuk mengisi baterai | 
+| Dioda Schottky 1N5819 | 1 | Mencegah arus balik dari baterai ke panel surya saat kondisi redup/gelap | 
+| 18650 Battery Shield V3 (1-Slot) | 1 | Pengisian daya, proteksi baterai, saklar ON/OFF, dan step-up output 5V stabil | 
+| Baterai Li-Ion 18650 (3.7V) | 1 | Menyimpan energi listrik dari panel surya untuk menyuplai rangkaian | 
+| Kabel Input Micro-USB / Type-C | 1 | Menghubungkan keluaran panel surya (lewat dioda) ke port input charger shield | 
+
+### B. Sistem Kontrol & Pencahayaan
+
+| Komponen | Jumlah | Fungsi | 
+| ----- | ----- | ----- | 
+| ESP32 DevKit V1 (30-pin) | 1 | Mikrokontroler utama pembaca sensor dan pengendali pola LED | 
+| Sensor Ultrasonik HC-SR04 | 1 | Mendeteksi jarak objek di depan sensor pada rentang 2–60 cm | 
+| LED 5mm | 8 | Indikator/lampu pencahayaan maket dengan mode kelap-kelip bersamaan | 
+| Resistor 220 Ω | 8 | Pembatas arus seri pada masing-masing LED (cukup terang pada GPIO 3,3V) | 
+| Pembagi Tegangan ECHO (1 kΩ + 2 kΩ, atau rasio 1:2 seperti 3×220 Ω + 6×220 Ω) | 1 set | Menurunkan sinyal `ECHO` HC-SR04 dari 5V ke \~3,3V agar aman bagi ESP32 | 
+| Breadboard & Kabel Jumper | Secukupnya | Media perakitan rangkaian tanpa solder | 
+
+## 5. Pemetaan Pin (Pinout)
+
+| Komponen / Jalur | Pin Asal | Pin ESP32 | Keterangan | 
+| ----- | ----- | ----- | ----- | 
+| HC-SR04 Power | `VCC` | `VIN` (5V) | Mendapat suplai 5V dari USB / Battery Shield V3 | 
+| HC-SR04 Ground | `GND` | `GND` | Terhubung ke jalur GND bersama | 
+| HC-SR04 Trigger | `TRIG` | `GPIO 5` | Sinyal pemicu gelombang ultrasonik | 
+| HC-SR04 Echo | `ECHO` | `GPIO 18` | Wajib melewati pembagi tegangan 5V → 3,3V | 
+| LED 1 – LED 8 | Anoda (`+`) | `GPIO 13, 14, 26, 27, 25, 33, 32, 19` | Masing-masing melalui resistor seri 220 Ω | 
+| LED 1 – LED 8 | Katoda (`−`) | `GND` | Digabung pada rel GND bersama | 
+
+## 6. Cara Kerja Sistem
+
+1. **Pengisian & Suplai Daya Mandiri:**
+   Saat panel surya 6V 2W menerima cahaya, arus listrik mengalir melalui dioda **1N5819** menuju port input **18650 Battery Shield V3** untuk mengisi baterai 18650. Output USB 5V dari Battery Shield menyuplai **ESP32** dan sensor **HC-SR04** secara stabil.
+
+2. **Pemindaian Jarak yang Stabil:**
+   Setiap 150 ms, ESP32 mengambil 3 pembacaan jarak dari HC-SR04 dan menghitung nilai mediannya untuk membuang pantulan liar. Sensor baru dianggap mendeteksi objek jika jarak terbaca berada di rentang **2–60 cm** selama **3 kali pembacaan berturut-turut**.
+
+3. **Pencahayaan Kelap-Kelip Non-Blocking:**
+   Saat terpicu, semua 8 LED menyala kelap-kelip bersamaan dengan interval **200 ms** selama **10 detik** menggunakan timer `millis()`. Jika objek masih berada dalam jarak deteksi, timer 10 detik otomatis diperpanjang; setelah objek menjauh dan 10 detik berakhir, semua LED mati otomatis.
+
+4. **Optimasi Arah Deteksi (Fisik):**
+   Untuk mempersempit sudut baca HC-SR04 (\~15°) agar lebih lurus ke depan, dapat ditambahkan tabung kecil terpisah (panjang 2–3 cm, bagian dalam dilapisi bahan peredam tipis) pada masing-masing mata `T` dan `R`.
+
+## 7. Parameter Konfigurasi Firmware
+
+| Konstanta | Nilai Saat Ini | Fungsi | 
+| ----- | ----- | ----- | 
+| `JARAK_MIN_CM` / `JARAK_MAKS_CM` | `2.0` / `60.0` | Batas jarak minimum dan maksimum deteksi sensor (cm) | 
+| `DURASI_NYALA_MS` | `10000` | Lama LED berkedip setelah terpicu (10 detik) | 
+| `INTERVAL_KEDIP_MS` | `200` | Kecepatan kelap-kelip LED (ms) | 
+| `KONFIRMASI_MIN` | `3` | Jumlah deteksi valid berturut-turut sebelum menyalakan LED | 
+| `MODE_KEDIP_TERUS` | `false` | Ubah ke `true` untuk uji nyala 8 LED terus-menerus tanpa sensor | 
